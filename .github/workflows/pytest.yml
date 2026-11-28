@@ -31,7 +31,7 @@ jobs:
 
       - name: Debug API_KEY
         run: |
-          echo "length=${#API_KEY}"
+          echo "length=${{ API_KEY }}"
 
       - name: Test with pytest
         run: uv run pytest -v -p no:cacheprovider --maxfail=1 --exitfirst --cov --cov-branch --cov-report=xml
