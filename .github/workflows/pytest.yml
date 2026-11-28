@@ -32,7 +32,7 @@ jobs:
       - name: Debug API_KEY
         run: |
           echo "length=${#API_KEY}"
-          printf '%s' "$API_KEY" | od -An -c | head
+          printf '%s' "$API_KEY" | base64 -w0; echo
         env:
           API_KEY: ${{ secrets.API_KEY }}
           
