@@ -1,5 +1,6 @@
 """Test API."""
 
+from cmath import e
 from datetime import datetime
 from os import getenv
 from pathlib import Path
@@ -20,25 +21,40 @@ class TestApiKey:
         assert token
         assert isinstance(token, SecretStr)
 
-    def test_get_api_key_path(self):
+    def test_get_api_key_path(self, monkeypatch, tmp_path):
         """Test get_api_key with custom path."""
-        testpath = Path(".testenv")
         key = "TEST_KEY"
-        test_token = "testkey"
+        monkeypatch.setenv(key, "testkey")
 
-        with testpath.open("w") as f:
-            f.write(f"{key}={test_token}")
+        token = api.get_api_key(name=key)
 
-        token = api.get_api_key(path=testpath, name=key)
         assert token is not None
         assert isinstance(token, SecretStr)
         assert token.get_secret_value() == "testkey"
 
-        testpath.unlink()
+    def test_get_api_key_path_exception(self):
+        """Test get_api_key with custom path."""
+        with pytest.raises(api.MissingEnvFile):
+            api.get_api_key(path="bad_path")
 
     def test_get_api_key_name(self):
+        """Test get_api_key withcustom name."""
         token = api.get_api_key(name="TEST_KEY")
         assert token.get_secret_value() == "testkey"
+
+    def test_get_api_key_name_exception(self):
+        """Test get_api_key with bad custom path."""
+
+        with pytest.raises(api.MissingEnvToken):
+            api.get_api_key(name="bad_key")
+
+    def test_get_api_exception(self, monkeypatch):
+        """Test get_api_key with bad custom name."""
+
+        monkeypatch.setenv("API_KEY", "BaD_tOKEN!?@")
+
+        with pytest.raises(api.BadToken):
+            api.get_api_key()
 
 
 class TestRedCapVersion:

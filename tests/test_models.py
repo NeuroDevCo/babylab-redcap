@@ -101,13 +101,24 @@ class TestRecordClass:
 
 
 class TestRecordListClass:
+    def test_recordlist_class_empty(self):
+        """Test RecordList class with participants."""
+        records = api.RecordList(records={}, kind="ppt")
+        assert isinstance(records, api.RecordList)
+        assert isinstance(records.records, dict)
+        assert len(records) == 0
+        assert len(records.records) == 0
+        assert isinstance(api.to_df(records), DataFrame)
+        assert isinstance(records.kind, str)
+        assert records.kind == "ppt"
+
     def test_recordlist_class_participants(self):
         """Test RecordList class with participants."""
         records = conftest.RECORDS.participants
         assert isinstance(records.records, dict)
         assert isinstance(api.to_df(records), DataFrame)
         assert isinstance(records.kind, str)
-        assert records.kind == "participants"
+        assert records.kind == "ppt"
 
     def test_recordlist_class_appointments(self):
         """Test RecordList class with appointments."""
@@ -116,7 +127,7 @@ class TestRecordListClass:
         assert isinstance(records.records, dict)
         assert isinstance(api.to_df(records), DataFrame)
         assert isinstance(records.kind, str)
-        assert records.kind == "appointments"
+        assert records.kind == "apt"
 
     def test_recordlist_class_questionnaires(self):
         """Test RecordList class with questionnaires."""
@@ -125,7 +136,7 @@ class TestRecordListClass:
         assert isinstance(records.records, dict)
         assert isinstance(api.to_df(records), DataFrame)
         assert isinstance(records.kind, str)
-        assert records.kind == "questionnaires"
+        assert records.kind == "que"
 
     def test_recordlist_class_len(self):
         records = conftest.RECORDS.participants

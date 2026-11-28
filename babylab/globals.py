@@ -15,7 +15,7 @@ with files("babylab.data").joinpath("field-types.json").open("r") as f:
     FIELD_TYPES = load(f)
 
 SCHEMA = {
-    "participants": Schema(
+    "ppt": Schema(
         [
             ("record_id", String),
             ("date_created", Datetime(time_unit="us", time_zone=None)),
@@ -53,7 +53,7 @@ SCHEMA = {
             ("age_now_days", Int64),
         ]
     ),
-    "appointments": Schema(
+    "apt": Schema(
         [
             ("record_id", String),
             ("redcap_repeat_instance", Int64),
@@ -70,7 +70,7 @@ SCHEMA = {
             ("id", String),
         ]
     ),
-    "questionnaires": Schema(
+    "que": Schema(
         [
             ("record_id", String),
             ("redcap_repeat_instance", Int64),
