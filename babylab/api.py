@@ -119,8 +119,8 @@ def get_api_key(path: Path | str | None = None, name: str = "API_KEY") -> Secret
     if token is None:
         raise MissingEnvToken(f"No environment variable named '{name}' found")
 
-    if not isinstance(token, str) or not token.isalnum():
-        raise BadToken("Token must be str with no non-alphanumeric characters")
+    if not token.isalnum():
+        raise BadToken("Token must have no non-alphanumeric characters")
 
     return SecretStr(token)
 
