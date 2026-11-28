@@ -208,14 +208,9 @@ def to_df(x: RecordList) -> pl.DataFrame:
     names = COLNAMES[x.kind]
 
     if not recs:
-        return pl.DataFrame(schema=names)
+        return pl.DataFrame(schema=SCHEMA[x.kind])
 
-    id_lookup = {
-        "participants": "none",
-        "appointments": "apt_id",
-        "questionnaires": "que_id",
-    }
-
+    id_lookup = {"ppt": "none", "apt": "apt_id", "que": "que_id"}
     int_cols = [f for f in FIELD_TYPES["int"] if f in names]
 
     df = (
@@ -517,8 +512,8 @@ def get_participant(ppt_id: str) -> Participant:
     return Participant(
         ppt_id=data["record_id"],
         data=data,
-        appointments=RecordList(records=apt, kind="appointments"),
-        questionnaires=RecordList(records=que, kind="questionnaires"),
+        appointments=RecordList(records=apt, kind="apt"),
+        questionnaires=RecordList(records=que, kind="que"),
     )
 
 
@@ -783,13 +778,13 @@ class Records:
         # add appointments and questionnaires to each participant
         for p, v in ppt.items():
             apts = {k: v for k, v in apt.items() if v.ppt_id == p}
-            v.appointments = RecordList(records=apts, kind="appointments")
+            v.appointments = RecordList(records=apts, kind="apt")
             ques = {k: v for k, v in que.items() if v.ppt_id == p}
-            v.questionnaires = RecordList(records=ques, kind="questionnaires")
+            v.questionnaires = RecordList(records=ques, kind="que")
 
-        self.participants = RecordList(records=ppt, kind="participants")
-        self.appointments = RecordList(records=apt, kind="appointments")
-        self.questionnaires = RecordList(records=que, kind="questionnaires")
+        self.participants = RecordList(records=ppt, kind="ppt")
+        self.appointments = RecordList(records=apt, kind="apt")
+        self.questionnaires = RecordList(records=que, kind="que")
 
     def __repr__(self) -> str:
         return (

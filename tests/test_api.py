@@ -43,16 +43,18 @@ class TestApiKey:
             api.get_api_key(path="bad_path")
 
     def test_get_api_key_name(self):
+        """Test get_api_key withcustom name."""
         token = api.get_api_key(name="TEST_KEY")
         assert token.get_secret_value() == "testkey"
 
     def test_get_api_key_name_exception(self):
-        """Test get_api_key with custom path."""
+        """Test get_api_key with bad custom path."""
 
         with pytest.raises(api.MissingEnvToken):
             api.get_api_key(name="bad_key")
 
     def test_get_api_exception(self):
+        """Test get_api_key with bad custom name."""
 
         testpath = Path(".testenv")
         test_token = "BaD_tOKEN!?@"

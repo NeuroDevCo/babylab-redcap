@@ -1,5 +1,5 @@
 {
-    "participants": [
+    "ppt": [
         "record_id",
         "date_created",
         "date_updated",
@@ -34,7 +34,7 @@
         "age_now_months",
         "age_now_days"
     ],
-    "appointments": [
+    "apt": [
         "record_id",
         "appointment_id",
         "study",
@@ -48,7 +48,7 @@
         "confirmation_comments",
         "comments"
     ],
-    "questionnaires": [
+    "que": [
         "record_id",
         "questionnaire_id",
         "date_created",
