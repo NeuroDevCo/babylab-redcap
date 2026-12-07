@@ -1,5 +1,6 @@
 """Test API."""
 
+import random
 from cmath import e
 from datetime import datetime
 from os import getenv
@@ -153,9 +154,8 @@ class TestGetRecords:
 
 
 class TestAddRecord:
-    def test_add_participant(self):
-        """Test adding,modifying, and deleting participants."""
-        ppt_record = conftest.create_record_ppt(is_new=True)
+    def test_add_participant(self, ppt_record):
+        """Test adding, modifying, and deleting participants."""
 
         rid = ppt_record["record_id"]
         api.add_participant(ppt_record)
@@ -169,25 +169,26 @@ class TestAddRecord:
         assert new_record.data["apgar1"] == new_val
 
     def test_add_appointment(self, data_dict):
-        """Test adding appointments."""
-        apt_record = conftest.create_record_apt(is_new=True)
+        """Test adding, modifying, and deleting appointments."""
+        n = random.randint(1, 3)
+        for _ in range(n):
+            apt_record = conftest.create_record_apt()
+            api.add_appointment(apt_record)
+            rid = api.make_id(
+                apt_record["record_id"], apt_record["redcap_repeat_instance"]
+            )
+            assert isinstance(api.get_appointment(rid), api.Appointment)
 
-        api.add_appointment(apt_record)
-        rid = api.make_id(apt_record["record_id"], apt_record["redcap_repeat_instance"])
-        assert isinstance(api.get_appointment(rid), api.Appointment)
+            old_val = apt_record["appointment_status"]
+            new_val = "1" if old_val != "1" else "1"
+            apt_record["appointment_status"] = new_val
+            api.add_appointment(apt_record)
+            new_record = api.get_appointment(rid)
+            new_val_label = data_dict["appointment_status"][new_val]
+            assert new_record.data["status"] == new_val_label
 
-        old_val = apt_record["appointment_status"]
-        new_val = "1" if old_val != "1" else "1"
-        apt_record["appointment_status"] = new_val
-        api.add_appointment(apt_record)
-        new_record = api.get_appointment(rid)
-        new_val_label = data_dict["appointment_status"][new_val]
-        assert new_record.data["status"] == new_val_label
-
-    def test_add_questionnaire(self, data_dict):
-        """Test adding questionnaires."""
-        que_record = conftest.create_record_que(is_new=True)
-
+    def test_add_questionnaire(self, data_dict, que_record):
+        """Test adding, modifying, and deleting questionnaires."""
         api.add_questionnaire(que_record)
         rid = api.make_id(que_record["record_id"], que_record["redcap_repeat_instance"])
         assert isinstance(api.get_questionnaire(rid), api.Questionnaire)
