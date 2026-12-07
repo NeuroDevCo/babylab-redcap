@@ -365,10 +365,10 @@ def dt_to_str(data: dict) -> dict:
 
 
 def get_last_id() -> str:
-    """Get next record_id in REDCap database.
+    """Get last record_id in REDCap database.
 
     Returns:
-        str: record_id of next record.
+        str: record_id of last record.
     """
     fields = {
         "content": "record",
@@ -376,6 +376,18 @@ def get_last_id() -> str:
         "type": "flat",
         "fields": "record_id",
     }
+    i = max(int(r.get("record_id")) for r in post_request(fields=fields).json())
+
+    return str(i)
+
+
+def get_next_id() -> str:
+    """Get next record_id in REDCap database.
+
+    Returns:
+        str: record_id of next record.
+    """
+    fields = {"content": "generateNextRecordName"}
 
     return str(post_request(fields=fields).json())
 
