@@ -207,3 +207,19 @@ class TestGetAge:
         assert all(d > 0 for d in api.get_age(age, ts, ts_new))
         with pytest.raises(api.BadAgeFormat):
             api.get_age(age="5, 4", ts=ts)  # ty: ignore[invalid-argument-type]
+
+
+class TestIDgetters:
+    def test_get_next_id(self):
+        all_id = list(conftest.RECORDS.participants.records.keys())
+        next_id = api.get_next_id()
+        assert next_id
+        assert next_id not in all_id
+        assert next_id == str(int(all_id[-1]) + 1)
+
+    def test_get_last_id(self):
+        all_id = list(conftest.RECORDS.participants.records.keys())
+        next_id = api.get_last_id()
+        assert next_id
+        assert next_id in all_id
+        assert next_id == all_id[-1]
