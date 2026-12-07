@@ -7,6 +7,8 @@ from datetime import datetime
 from random import choice, choices
 from string import ascii_lowercase, digits
 
+import pytest
+
 from babylab import api
 
 IS_GIHTUB_ACTIONS = os.getenv("GITHUB_ACTIONS") == "true"
@@ -187,3 +189,28 @@ def create_record_que(is_new: bool = True) -> dict:
         "language_comments": "",
         "language_complete": "2",
     }
+
+
+@pytest.fixture(scope="session")
+def records():
+    return RECORDS
+
+
+@pytest.fixture(scope="session")
+def data_dict():
+    return DATA_DICT
+
+
+@pytest.fixture(scope="session")
+def ppt_record():
+    return create_record_ppt(is_new=True)
+
+
+@pytest.fixture(scope="session")
+def apt_record():
+    return create_record_apt(is_new=True)
+
+
+@pytest.fixture(scope="session")
+def que_record():
+    return create_record_que(is_new=True)

@@ -67,15 +67,15 @@ class TestRedCapVersion:
 
 
 class TestIDgetters:
-    def test_get_next_id(self):
-        all_id = list(conftest.RECORDS.participants.records.keys())
+    def test_get_next_id(self, records):
+        all_id = list(records.participants.records.keys())
         next_id = api.get_next_id()
         assert next_id
         assert next_id not in all_id
         assert next_id == str(int(all_id[-1]) + 1)
 
-    def test_get_last_id(self):
-        all_id = list(conftest.RECORDS.participants.records.keys())
+    def test_get_last_id(self, records):
+        all_id = list(records.participants.records.keys())
         next_id = api.get_last_id()
         assert next_id
         assert next_id in all_id
@@ -168,7 +168,7 @@ class TestAddRecord:
         new_record = api.get_participant(rid)
         assert new_record.data["apgar1"] == new_val
 
-    def test_add_appointment(self):
+    def test_add_appointment(self, data_dict):
         """Test adding appointments."""
         apt_record = conftest.create_record_apt(is_new=True)
 
@@ -181,10 +181,10 @@ class TestAddRecord:
         apt_record["appointment_status"] = new_val
         api.add_appointment(apt_record)
         new_record = api.get_appointment(rid)
-        new_val_label = conftest.DATA_DICT["appointment_status"][new_val]
+        new_val_label = data_dict["appointment_status"][new_val]
         assert new_record.data["status"] == new_val_label
 
-    def test_add_questionnaire(self):
+    def test_add_questionnaire(self, data_dict):
         """Test adding questionnaires."""
         que_record = conftest.create_record_que(is_new=True)
 
@@ -197,7 +197,7 @@ class TestAddRecord:
         que_record["language_lang1"] = new_val
         api.add_questionnaire(que_record)
         new_record = api.get_questionnaire(rid)
-        new_val_label = conftest.DATA_DICT["language_lang1"][new_val]
+        new_val_label = data_dict["language_lang1"][new_val]
         assert new_record.data["lang1"] == new_val_label
 
 

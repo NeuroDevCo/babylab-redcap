@@ -7,15 +7,11 @@ from polars import DataFrame
 from babylab import api
 from tests import conftest
 
-PPT_RECORD = conftest.create_record_ppt(is_new=True)
-APT_RECORD = conftest.create_record_apt(is_new=True)
-QUE_RECORD = conftest.create_record_que(is_new=True)
-
 
 class TestParticipants:
-    def test_participant_class(self):
+    def test_participant_class(self, ppt_record):
         """Test participant class."""
-        data = api.prepare_data(PPT_RECORD)
+        data = api.prepare_data(ppt_record)
         x = api.Participant(ppt_id=data["record_id"], data=data)
 
         for att in ["ppt_id", "data"]:
@@ -26,9 +22,9 @@ class TestParticipants:
 
 
 class TestAppointment:
-    def test_appointment_class(self):
+    def test_appointment_class(self, apt_record):
         """Test appointment class."""
-        data = api.prepare_data(APT_RECORD, "apt")
+        data = api.prepare_data(apt_record, "apt")
         x = api.Appointment(ppt_id=data["record_id"], data=data)
 
         for att in ["ppt_id", "apt_id", "date", "status", "data"]:
@@ -42,9 +38,9 @@ class TestAppointment:
 
 
 class TestQuestionnaireClass:
-    def test_questionnaire_class(self):
+    def test_questionnaire_class(self, que_record):
         """Test questionnaire class."""
-        data = api.prepare_data(QUE_RECORD, "que")
+        data = api.prepare_data(que_record, "que")
         x = api.Questionnaire(ppt_id=data["record_id"], data=data)
 
         for att in ["ppt_id", "que_id", "isestimated", "data"]:
