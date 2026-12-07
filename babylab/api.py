@@ -113,7 +113,7 @@ def get_api_key(path: Path | str | None = None, name: str = "API_KEY") -> Secret
     if not path.exists():
         raise MissingEnvFile(f".env file not found in {path}")
 
-    load_dotenv(path)
+    load_dotenv(path, override=True)
     token = environ.get(name)
 
     if token is None:
@@ -364,13 +364,18 @@ def dt_to_str(data: dict) -> dict:
     return data
 
 
-def get_next_id() -> str:
+def get_last_id() -> str:
     """Get next record_id in REDCap database.
 
     Returns:
         str: record_id of next record.
     """
-    fields = {"content": "generateNextRecordName"}
+    fields = {
+        "content": "record",
+        "format": "json",
+        "type": "flat",
+        "fields": "record_id",
+    }
 
     return str(post_request(fields=fields).json())
 
