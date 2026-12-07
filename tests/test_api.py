@@ -38,7 +38,7 @@ class TestApiKey:
             api.get_api_key(path="bad_path")
 
     def test_get_api_key_name(self):
-        """Test get_api_key withcustom name."""
+        """Test get_api_key with custom name."""
         token = api.get_api_key(name="TEST_KEY")
         assert token.get_secret_value() == "testkey"
 
@@ -51,10 +51,10 @@ class TestApiKey:
     def test_get_api_exception(self, monkeypatch):
         """Test get_api_key with bad custom name."""
 
-        monkeypatch.setenv("API_KEY", "BaD_tOKEN!?@")
+        monkeypatch.setenv("BAD_KEY", "BaD_tOKEN!?@")
 
         with pytest.raises(api.BadToken):
-            api.get_api_key()
+            api.get_api_key(name="BAD_KEY")
 
 
 class TestRedCapVersion:
@@ -64,6 +64,22 @@ class TestRedCapVersion:
         assert version
         assert isinstance(version, str)
         assert len(version.split(".")) == 3
+
+
+class TestIDgetters:
+    def test_get_next_id(self):
+        all_id = list(conftest.RECORDS.participants.records.keys())
+        next_id = api.get_next_id()
+        assert next_id
+        assert next_id not in all_id
+        assert next_id == str(int(all_id[-1]) + 1)
+
+    def test_get_last_id(self):
+        all_id = list(conftest.RECORDS.participants.records.keys())
+        next_id = api.get_last_id()
+        assert next_id
+        assert next_id in all_id
+        assert next_id == all_id[-1]
 
 
 class TestDateParsing:
