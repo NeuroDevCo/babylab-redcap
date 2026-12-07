@@ -3,15 +3,28 @@ Fixtures for testing
 """
 
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from random import choice, choices
 from string import ascii_lowercase, digits
+
+import faker
+import pytest
 
 from babylab import api
 
 IS_GIHTUB_ACTIONS = os.getenv("GITHUB_ACTIONS") == "true"
 RECORDS = api.Records()
 DATA_DICT = api.get_data_dict()
+
+fake = faker.Faker()
+
+PPT_DATE = fake.date_time_between(datetime(2024, 12, 16, 11, 13, 0), datetime.today())
+APT_DATE_CREATED = fake.date_time_between(PPT_DATE, datetime.today())
+APT_DATE = fake.date_time_between(
+    APT_DATE_CREATED,
+    APT_DATE_CREATED + timedelta(days=fake.random_digit()),
+)
+# print(f"{PPT_DATE.isoformat()}\n{APT_DATE_CREATED.isoformat()}\n{APT_DATE.isoformat()}")
 
 
 def generate_str(n: int = 7) -> str:
@@ -59,123 +72,98 @@ def generate_lang_exp():
     return exp
 
 
-def create_record_ppt(is_new: bool = True) -> dict:
+def create_record_ppt() -> dict:
     """Create a REDCap participant record.
-
-    Args:
-        is_new (bool): Should a new record be created? Defaults to True.
 
     Returns:
         dict: A REDCap record.
     """
-    ppt_id = choice(list(RECORDS.participants.records.keys()))
+
     return {
-        "record_id": api.get_next_id() if is_new else ppt_id,
-        "participant_date_created": datetime(2024, 12, 16, 11, 13, 0),
-        "participant_date_updated": datetime(2024, 12, 16, 11, 13, 0),
-        "participant_name": generate_str(),
-        "participant_age_created_months": choice(range(12)),
-        "participant_age_created_days": choice(range(31)),
-        "participant_sex": str(choice(range(1, 6))),
-        "participant_source": str(choice(range(1, 3))),
+        "record_id": api.get_next_id(),
+        "participant_date_created": PPT_DATE,
+        "participant_date_updated": PPT_DATE,
+        "participant_name": fake.first_name(),
+        "participant_age_created_months": str(fake.random_int(0, 12)),
+        "participant_age_created_days": str(fake.random_int(0, 31)),
+        "participant_sex": str(fake.random_int(1, 6)),
+        "participant_source": str(fake.random_int(1, 3)),
         "participant_twin": "",
-        "participant_parent1_name": generate_str(),
-        "participant_parent1_surname": generate_str(),
-        "participant_isdropout": choice(["0", "1"]),
-        "participant_email1": generate_email(),
-        "participant_phone1": generate_phone(),
-        "participant_parent2_name": generate_str(),
-        "participant_parent2_surname": generate_str(),
-        "participant_email2": generate_email(),
-        "participant_phone2": generate_str(),
-        "participant_address": generate_str(),
-        "participant_city": generate_str(),
-        "participant_postcode": "".join([str(x) for x in choices(range(9), k=5)]),
-        "participant_birth_type": choice(["1", "2"]),
-        "participant_gest_weeks": str(choice(range(34, 43))),
-        "participant_birth_weight": str(choice(range(2700, 4500))),
-        "participant_head_circumference": str(choice(range(32, 38))),
-        "participant_apgar1": str(choice(range(10))),
-        "participant_apgar2": str(choice(range(10))),
-        "participant_apgar3": str(choice(range(10))),
-        "participant_hearing": choice(["1", "2"]),
-        "participant_diagnoses": generate_str(50),
-        "participant_comments": " ".join([generate_str(25) for _ in range(3)]),
+        "participant_parent1_name": fake.first_name(),
+        "participant_parent1_surname": fake.last_name(),
+        "participant_isdropout": str(fake.random_int(0, 1)),
+        "participant_email1": fake.ascii_safe_email(),
+        "participant_phone1": fake.basic_phone_number(),
+        "participant_parent2_name": fake.last_name(),
+        "participant_parent2_surname": fake.first_name(),
+        "participant_email2": fake.ascii_email(),
+        "participant_phone2": fake.basic_phone_number(),
+        "participant_address": fake.address().replace("\n", ", "),
+        "participant_city": fake.city(),
+        "participant_postcode": fake.postcode(),
+        "participant_birth_type": str(fake.random_int(1, 2)),
+        "participant_gest_weeks": str(fake.random_int(34, 43)),
+        "participant_birth_weight": fake.random_int(2400, 4500),
+        "participant_head_circumference": fake.random_int(32, 38),
+        "participant_apgar1": str(fake.random_int(1, 9)),
+        "participant_apgar2": str(fake.random_int(1, 9)),
+        "participant_apgar3": str(fake.random_int(1, 9)),
+        "participant_hearing": str(fake.random_int(1, 2)),
+        "participant_diagnoses": fake.text().replace("\n", ", "),
+        "participant_comments": fake.text().replace("\n", ", "),
         "participants_complete": "2",
     }
 
 
-def create_record_apt(is_new: bool = True) -> dict:
+def create_record_apt() -> dict:
     """Create a REDCap appointment record.
-
-    Args:
-        is_new (bool): Should a new record be created? Defaults to True.
 
     Returns:
         dict: A REDCap record.
     """
-    ppd_id_list = list(RECORDS.participants.records.keys())
-    ppt_id = choice(ppd_id_list)
-    apt_recs = RECORDS.participants.records[ppt_id].appointments.records
-
-    while not apt_recs:
-        ppt_id = choice(ppd_id_list)
-        apt_recs = RECORDS.participants.records[ppt_id].appointments.records
-
-    apt_id = choice(list(apt_recs.keys()))
-
+    ppt_id = api.get_last_id()
+    study = choice(list(DATA_DICT["appointment_study"].keys()))
+    status = (
+        choice([1, 2, 4, 5]) if APT_DATE >= datetime.now() else choice([3, 4, 5, 6, 7])
+    )
+    transport = choice(list(DATA_DICT["appointment_transport"].keys()))
+    ppt = api.get_participant(ppt_id)
+    repeat_instance = str(len(ppt.appointments.records) + 1)
     return {
         "record_id": ppt_id,
         "redcap_repeat_instrument": "appointments",
-        "redcap_repeat_instance": (
-            api.get_next_id() if is_new else apt_id.split(":")[1]
-        ),
-        "appointment_study": choice(list(DATA_DICT["appointment_study"].keys())),
-        "appointment_date_created": datetime(2024, 12, 12, 14, 9, 0),
-        "appointment_date_updated": datetime(2024, 12, 14, 12, 8, 0),
-        "appointment_date": datetime(2024, 12, 31, 14, 9, 0),
-        "appointment_transport": choice(
-            list(DATA_DICT["appointment_transport"].keys())
-        ),
-        "appointment_taxi_address": generate_str(),
-        "appointment_taxi_isbooked": choice(["0", "1"]),
-        "appointment_status": choice(list(DATA_DICT["appointment_status"].keys())),
-        "appointment_comments": ". ".join([generate_str(25) for _ in range(3)]),
+        "redcap_repeat_instance": repeat_instance,
+        "appointment_study": str(study),
+        "appointment_date_created": APT_DATE_CREATED,
+        "appointment_date_updated": APT_DATE_CREATED,
+        "appointment_date": APT_DATE,
+        "appointment_transport": str(transport),
+        "appointment_taxi_address": fake.address().replace("\n", ", "),
+        "appointment_taxi_isbooked": str(fake.random_int(0, 1)),
+        "appointment_status": str(status),
+        "appointment_comments": fake.text().replace("\n", ". "),
         "appointments_complete": "2",
     }
 
 
-def create_record_que(is_new: bool = True) -> dict:
+def create_record_que() -> dict:
     """Create a REDCap questionnaire record.
-
-    Args:
-        is_new (bool): Should a new record be created? Defaults to True.
 
     Returns:
         dict: A REDCap record.
     """
     lang_exp = generate_lang_exp()
-    ppt_id_list = list(RECORDS.participants.records.keys())
-    ppt_id = choice(ppt_id_list)
-    que_recs = RECORDS.participants.records[ppt_id].questionnaires.records
-
-    while not que_recs:
-        ppt_id = choice(ppt_id_list)
-        que_recs = RECORDS.participants.records[ppt_id].questionnaires.records
-
-    que_id = choice(list(que_recs.keys()))
-
-    date = datetime(2024, 12, 12, 14, 24, 0)
+    ppt_id = api.get_last_id()
+    ppt = api.get_participant(ppt_id)
+    repeat_instance = str(len(ppt.appointments.records) + 1)
 
     return {
         "record_id": ppt_id,
         "redcap_repeat_instrument": "language",
-        "redcap_repeat_instance": (
-            api.get_next_id() if is_new else que_id.split(":")[1]
-        ),
-        "language_date_created": date,
-        "language_date_updated": date,
-        "language_isestimated": choice(["0", "1"]),
+        "redcap_repeat_instance": repeat_instance,
+        "language_date_created": APT_DATE,
+        "language_date_updated": APT_DATE,
+        "language_isestimated": str(fake.random_int(0, 1)),
         "language_lang1": choice(list(DATA_DICT["language_lang1"].keys())),
         "language_lang1_exp": lang_exp[0],
         "language_lang2": choice(list(DATA_DICT["language_lang2"].keys())),
@@ -187,3 +175,28 @@ def create_record_que(is_new: bool = True) -> dict:
         "language_comments": "",
         "language_complete": "2",
     }
+
+
+@pytest.fixture(scope="session")
+def records():
+    return RECORDS
+
+
+@pytest.fixture(scope="session")
+def data_dict():
+    return DATA_DICT
+
+
+@pytest.fixture
+def ppt_record():
+    return create_record_ppt()
+
+
+@pytest.fixture(scope="function")
+def apt_record():
+    return create_record_apt()
+
+
+@pytest.fixture
+def que_record():
+    return create_record_que()

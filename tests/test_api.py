@@ -1,5 +1,6 @@
 """Test API."""
 
+import random
 from cmath import e
 from datetime import datetime
 from os import getenv
@@ -67,15 +68,15 @@ class TestRedCapVersion:
 
 
 class TestIDgetters:
-    def test_get_next_id(self):
-        all_id = list(conftest.RECORDS.participants.records.keys())
+    def test_get_next_id(self, records):
+        all_id = list(records.participants.records.keys())
         next_id = api.get_next_id()
         assert next_id
         assert next_id not in all_id
         assert next_id == str(int(all_id[-1]) + 1)
 
-    def test_get_last_id(self):
-        all_id = list(conftest.RECORDS.participants.records.keys())
+    def test_get_last_id(self, records):
+        all_id = list(records.participants.records.keys())
         next_id = api.get_last_id()
         assert next_id
         assert next_id in all_id
@@ -153,9 +154,8 @@ class TestGetRecords:
 
 
 class TestAddRecord:
-    def test_add_participant(self):
-        """Test adding,modifying, and deleting participants."""
-        ppt_record = conftest.create_record_ppt(is_new=True)
+    def test_add_participant(self, ppt_record):
+        """Test adding, modifying, and deleting participants."""
 
         rid = ppt_record["record_id"]
         api.add_participant(ppt_record)
@@ -168,26 +168,27 @@ class TestAddRecord:
         new_record = api.get_participant(rid)
         assert new_record.data["apgar1"] == new_val
 
-    def test_add_appointment(self):
-        """Test adding appointments."""
-        apt_record = conftest.create_record_apt(is_new=True)
+    def test_add_appointment(self, data_dict):
+        """Test adding, modifying, and deleting appointments."""
+        n = random.randint(1, 3)
+        for _ in range(n):
+            apt_record = conftest.create_record_apt()
+            api.add_appointment(apt_record)
+            rid = api.make_id(
+                apt_record["record_id"], apt_record["redcap_repeat_instance"]
+            )
+            assert isinstance(api.get_appointment(rid), api.Appointment)
 
-        api.add_appointment(apt_record)
-        rid = api.make_id(apt_record["record_id"], apt_record["redcap_repeat_instance"])
-        assert isinstance(api.get_appointment(rid), api.Appointment)
+            old_val = apt_record["appointment_status"]
+            new_val = "1" if old_val != "1" else "1"
+            apt_record["appointment_status"] = new_val
+            api.add_appointment(apt_record)
+            new_record = api.get_appointment(rid)
+            new_val_label = data_dict["appointment_status"][new_val]
+            assert new_record.data["status"] == new_val_label
 
-        old_val = apt_record["appointment_status"]
-        new_val = "1" if old_val != "1" else "1"
-        apt_record["appointment_status"] = new_val
-        api.add_appointment(apt_record)
-        new_record = api.get_appointment(rid)
-        new_val_label = conftest.DATA_DICT["appointment_status"][new_val]
-        assert new_record.data["status"] == new_val_label
-
-    def test_add_questionnaire(self):
-        """Test adding questionnaires."""
-        que_record = conftest.create_record_que(is_new=True)
-
+    def test_add_questionnaire(self, data_dict, que_record):
+        """Test adding, modifying, and deleting questionnaires."""
         api.add_questionnaire(que_record)
         rid = api.make_id(que_record["record_id"], que_record["redcap_repeat_instance"])
         assert isinstance(api.get_questionnaire(rid), api.Questionnaire)
@@ -197,7 +198,7 @@ class TestAddRecord:
         que_record["language_lang1"] = new_val
         api.add_questionnaire(que_record)
         new_record = api.get_questionnaire(rid)
-        new_val_label = conftest.DATA_DICT["language_lang1"][new_val]
+        new_val_label = data_dict["language_lang1"][new_val]
         assert new_record.data["lang1"] == new_val_label
 
 
